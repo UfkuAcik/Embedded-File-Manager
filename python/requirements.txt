@@ -1,0 +1,11 @@
+pyserial>=3.5
+PyQt6>=6.5.0
+Pillow>=10.0.0
+# Optional extras (see pyproject.toml for full extras groups):
+# zeroconf>=0.131.0  ([mdns] LAN auto-discovery)
+# bleak>=0.21.0      ([ble] Bluetooth Low Energy NUS)
+# wsgidav>=4.3       ([mount] WebDAV virtual drive)
+# cheroot>=10.0      ([mount] WebDAV HTTP server)
+# watchdog>=4.0      ([watch] live folder sync)
+# refuse>=0.0.4      ([fuse] FUSE / WinFsp mount)
+# pytest>=7.0        ([dev] test runner)

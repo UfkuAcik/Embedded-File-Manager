@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "embedded-file-manager"
+version = "5.0.0"
+description = "Embedded File Manager — Fast, multi-chip binary file manager (`efm_core`, `efm` CLI, and `efm-gui` PyQt6 desktop explorer) for SD cards and internal flash."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "pyserial>=3.5",
+]
+
+[project.optional-dependencies]
+gui = ["PyQt6>=6.5.0", "Pillow>=10.0.0"]
+mdns = ["zeroconf>=0.131.0"]
+ble = ["bleak>=0.21.0"]
+mount = ["wsgidav>=4.3", "cheroot>=10.0"]
+fuse = ["refuse>=0.0.4"]
+watch = ["watchdog>=4.0"]
+dev = ["pytest>=7.0", "PyQt6>=6.5.0", "Pillow>=10.0.0"]
+all = [
+    "PyQt6>=6.5.0",
+    "Pillow>=10.0.0",
+    "zeroconf>=0.131.0",
+    "bleak>=0.21.0",
+    "wsgidav>=4.3",
+    "cheroot>=10.0",
+    "watchdog>=4.0",
+    "pytest>=7.0",
+]
+
+[project.scripts]
+efm = "efm_cli.main:main"
+efm-gui = "efm_gui.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["efm_core*", "efm_cli*", "efm_gui*"]

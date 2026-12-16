@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>Embedded File Manager — Offline Field PWA</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <h1>EFM Web Studio</h1>
+    <span id="offlineBadge" class="badge">Offline Ready</span>
+    <button id="btnInstallPwa" class="primary" hidden>Install App</button>
+    <div class="bar-group">
+      <select id="transportKind">
+        <option value="serial">WebSerial (USB)</option>
+        <option value="ble">WebBluetooth (BLE NUS)</option>
+      </select>
+      <select id="baudRate">
+        <option value="921600" selected>921600 baud</option>
+        <option value="460800">460800 baud</option>
+        <option value="115200">115200 baud</option>
+      </select>
+      <button id="btnConnect" class="primary">Connect</button>
+    </div>
+    <div class="bar-group" style="margin-left:auto;">
+      <label for="driveSelect">Drive:</label>
+      <select id="driveSelect" disabled>
+        <option value="sd0:">sd0:</option>
+        <option value="flash:">flash:</option>
+      </select>
+      <span id="boardBadge" style="color:#94a3b8;font-size:12px;">Disconnected</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-header">
+        <h2 id="cwdLabel">sd0:/</h2>
+        <div class="bar-group">
+          <button id="btnUp" disabled>⬆ Up</button>
+          <button id="btnRefresh" disabled>↻</button>
+          <button id="btnMkdir" disabled>+ Folder</button>
+          <label style="cursor:pointer;">
+            <input id="filePicker" type="file" multiple hidden />
+            <button id="btnUploadTrigger" type="button" class="primary" disabled>⬆ Upload</button>
+          </label>
+        </div>
+      </div>
+
+      <div id="dropZone" class="dropzone">
+        Drag and drop files here to upload atomically to the device
+      </div>
+
+      <div style="overflow-x:auto; flex:1;">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Size</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="fileTableBody"></tbody>
+        </table>
+      </div>
+      <progress id="xferProgress" value="0" max="100"></progress>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="monitor">Serial Monitor</button>
+        <button class="tab-btn" data-tab="editor">Text Editor</button>
+        <button class="tab-btn" data-tab="health">Diagnostics &amp; OTA</button>
+      </div>
+
+      <div id="tab-monitor" class="tab-pane active">
+        <pre id="consoleOut" class="console"></pre>
+        <div class="bar-group">
+          <input id="consoleIn" type="text" placeholder="Command to device (status, ping, help)..." style="flex:1;" disabled />
+          <button id="btnSendConsole" disabled>Send</button>
+          <button id="btnClearConsole">Clear</button>
+        </div>
+      </div>
+
+      <div id="tab-editor" class="tab-pane">
+        <div class="bar-group">
+          <span id="editorPath" style="flex:1;color:#94a3b8;">No file open</span>
+          <button id="btnSaveEditor" class="primary" disabled>💾 Save to Device</button>
+        </div>
+        <textarea id="editorText" class="editor" placeholder="Click Edit on a file in the file list..."></textarea>
+      </div>
+
+      <div id="tab-health" class="tab-pane">
+        <div class="bar-group">
+          <button id="btnLoadDiag" disabled>↻ Read Diagnostics</button>
+        </div>
+        <pre id="healthOut" class="console" style="min-height:180px;"></pre>
+        <div class="bar-group">
+          <input id="otaPath" type="text" value="sd0:/firmware.bin" style="flex:1;" />
+          <button id="btnFlashOta" class="danger" disabled>⚡ OTA Flash</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="statusBar" class="status-bar">Ready (GitHub Pages / Local Server) — select WebSerial or WebBluetooth and click Connect.</div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

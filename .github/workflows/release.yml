@@ -1,0 +1,92 @@
+name: EFM Release Pipeline
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  check-and-python-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate Manifests & Build Wheel/SDist
+        run: |
+          pip install build
+          python packaging/build_release.py --check-manifests --build-wheel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/*
+
+  gui-binaries:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: EFM-GUI-Windows
+          - os: ubuntu-latest
+            artifact: EFM-GUI-Linux
+          - os: macos-latest
+            artifact: EFM-GUI-macOS
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build Desktop Bundle
+        run: |
+          pip install "./python[all]" pyinstaller
+          python packaging/build_release.py --build-gui
+      - name: Archive Bundle
+        shell: bash
+        run: |
+          cd dist
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            powershell -Command "Compress-Archive -Path EmbeddedFileManager -DestinationPath ${{ matrix.artifact }}.zip"
+          else
+            tar -czf ${{ matrix.artifact }}.tar.gz EmbeddedFileManager
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+
+  publish-release:
+    needs: [check-and-python-dist, gui-binaries]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release_assets/*
+      - name: Check PyPI Token
+        id: check_pypi
+        env:
+          PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          if [ -n "$PYPI_API_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish to PyPI (when PYPI_API_TOKEN secret is configured)
+        if: steps.check_pypi.outputs.enabled == 'true'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          packages-dir: release_assets

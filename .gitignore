@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+
+# Firmware build artifacts
+.pio/
+firmware/.pio/
+firmware/EmbeddedFileManager/build/
+
+# IDE / OS artifacts
+.vscode/
+.DS_Store
+Thumbs.db
