@@ -397,3 +397,12 @@ pytest -v -s tests/test_pico2w_hil.py        # Olimex PICO-PC + Raspberry Pi Pic
 # 5. Build standalone GUI executable via PyInstaller
 python packaging/build_release.py --build-gui
 ```
+
+---
+
+## Support / Donate
+
+Enjoying this project? Instead of buying me a coffee, please consider supporting LÖSEV (Foundation for Children with Leukemia) with a donation.
+
+- [Donate to LÖSEV (English)](https://www.losev.org.tr/v6/en)
+- [Donate to LÖSEV (Direct Page — TR)](https://www.losev.org.tr/bagis)
